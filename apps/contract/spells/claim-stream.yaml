@@ -1,0 +1,67 @@
+# Claim Stream Spell - Charms v8 format
+# Claims vested tokens from a stream NFT
+#
+# Prerequisites:
+# - Stream must exist (from create-stream.yaml)
+# - Current block must be >= start_block for tokens to be claimable
+# - Set environment variables before running:
+#   export app_id=<token_app_id>
+#   export app_vk=<token_app_vk>
+#   export stream_app_id=<stream_nft_app_id>
+#   export stream_app_vk=<stream_nft_app_vk>
+#   export in_utxo_stream=<utxo_holding_stream_nft>
+#   export addr_recipient=<recipient_bitcoin_address>
+#   export addr_sender=<sender_bitcoin_address>
+#   export claim_amount=<tokens_to_claim>
+#   export remaining_locked=<tokens_still_locked>  # total_amount - claimed_amount - claim_amount
+#   export new_claimed_amount=<previous_claimed + claim_amount>
+#   export total_amount=<original_total_amount>
+#   export start_block=<original_start_block>
+#   export duration=<original_duration>
+#   export token_app_id=<original_token_app_id>
+
+version: 8
+
+apps:
+  # Token app (for the tokens being claimed)
+  $00: t/${app_id}/${app_vk}
+  # Stream NFT app (controls token release)
+  $01: n/${stream_app_id}/${stream_app_vk}
+
+ins:
+  # Input: Stream NFT UTXO with locked tokens
+  - utxo_id: ${in_utxo_stream}
+    charms:
+      # Stream NFT
+      $01:
+        recipient: "${addr_recipient}"
+        sender: "${addr_sender}"
+        token_app_id: "${token_app_id}"
+        total_amount: ${total_amount}
+        start_block: ${start_block}
+        duration: ${duration}
+        claimed_amount: ${previous_claimed_amount}
+      # Locked tokens
+      $00: ${locked_tokens}
+
+outs:
+  # Output 1: Claimed tokens to recipient
+  - address: ${addr_recipient}
+    charms:
+      $00: ${claim_amount}
+  
+  # Output 2: Updated stream NFT with remaining locked tokens
+  # (Omit this output if stream is fully claimed)
+  - address: ${addr_sender}
+    charms:
+      # Updated stream NFT with new claimed_amount
+      $01:
+        recipient: "${addr_recipient}"
+        sender: "${addr_sender}"
+        token_app_id: "${token_app_id}"
+        total_amount: ${total_amount}
+        start_block: ${start_block}
+        duration: ${duration}
+        claimed_amount: ${new_claimed_amount}
+      # Remaining locked tokens
+      $00: ${remaining_locked}

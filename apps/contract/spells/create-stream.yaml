@@ -1,0 +1,52 @@
+# Create Stream Spell - Charms v8 format
+# Creates a stream NFT that locks tokens for linear vesting
+#
+# Prerequisites:
+# - You must have tokens (from mint-token.yaml) in a UTXO
+# - Set environment variables before running:
+#   export app_id=<your_app_id>
+#   export app_vk=<your_app_vk>
+#   export in_utxo_0=<utxo_with_tokens>  # UTXO holding your tokens
+#   export stream_utxo=<utxo_for_stream_id>  # UTXO to derive stream app_id from
+#   export stream_app_id=$(echo -n "${stream_utxo}" | sha256sum | cut -d' ' -f1)
+#   export stream_app_vk=<stream_app_vk>  # Same vk as token app
+#   export addr_recipient=<recipient_bitcoin_address>
+#   export addr_sender=<sender_bitcoin_address>
+#   export total_amount=<tokens_to_stream>
+#   export start_block=<block_height_to_start>
+#   export duration=<duration_in_blocks>
+
+version: 8
+
+apps:
+  # Token app (for the tokens being locked)
+  $00: t/${app_id}/${app_vk}
+  # Stream NFT app (controls token release)
+  $01: n/${stream_app_id}/${stream_app_vk}
+
+private_inputs:
+  # UTXO ID for deriving stream NFT identity
+  $01: "${stream_utxo}"
+
+ins:
+  # Input: UTXO with tokens to lock in stream
+  - utxo_id: ${in_utxo_0}
+    charms:
+      $00: ${total_amount}
+
+outs:
+  # Output: Stream NFT with locked tokens
+  # Both the stream NFT and tokens go to the same output
+  - address: ${addr_sender}
+    charms:
+      # Stream NFT content
+      $01:
+        recipient: "${addr_recipient}"
+        sender: "${addr_sender}"
+        token_app_id: "${app_id}"
+        total_amount: ${total_amount}
+        start_block: ${start_block}
+        duration: ${duration}
+        claimed_amount: 0
+      # Locked tokens
+      $00: ${total_amount}

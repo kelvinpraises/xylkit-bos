@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+target/
+*.tsbuildinfo
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Kiro specs (development artifacts)
+.kiro/
+
+# Context files (development notes)
+context/
+
+# Implementation notes
+Implementation.md
+TODO.md
+
+# Tanstack temp files
+.tanstack/
